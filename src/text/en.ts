@@ -25,6 +25,7 @@ export default {
   real: 'The number is real.',
   realText:
     'Nikolaos put his own phone number on a bottle and called the wine Hotline. The ink washes off with water, so the letters disappear while the bottle sits in the ice bucket. People do call. A lot.',
+  card: 'His business card, torn in two. It is stamped in blue ink: HOTLINE, 33744812190.',
   ice: 'Put it on ice',
   dry: 'Print it again',
   save: 'Save the number before it runs',

@@ -26,6 +26,7 @@ export default {
   real: 'Le numéro est vrai.',
   realText:
     'Nikolaos a mis son propre numéro sur une bouteille et a appelé le vin Hotline. L’encre part à l’eau : les lettres disparaissent pendant que la bouteille attend dans le seau à glace. Et oui, on l’appelle. Beaucoup.',
+  card: 'Sa carte de visite, déchirée en deux. On y lit, tamponné à l’encre bleue : HOTLINE, 33744812190.',
   ice: 'Mettre au frais',
   dry: 'Réimprimer',
   save: 'Garder le numéro avant qu’il ne coule',

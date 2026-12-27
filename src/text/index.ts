@@ -25,6 +25,8 @@ export interface Text {
   shop: string;
   real: string;
   realText: string;
+  /** What his card on the photo says. */
+  card: string;
   ice: string;
   dry: string;
   save: string;

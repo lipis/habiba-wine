@@ -1,11 +1,14 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import '@fontsource-variable/commissioner';
+import '@fontsource/libre-baskerville/latin-500.css';
 import '@fontsource/oi';
 import '../styles/global.css';
+import card from '../assets/card.webp';
 import photo from '../assets/photo.webp';
 import store from '../assets/store.webp';
 import Photo from '../components/Photo.astro';
+import Tear from '../components/Tear.astro';
 import * as site from '../data/site';
 import { draw, moves } from '../lib/dancers';
 import { languages } from '../text';
@@ -85,8 +88,17 @@ const places = [
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // The card is torn once in a visit, and not on the way to a chapter.
+      try {
+        if (location.hash || sessionStorage.torn)
+          document.documentElement.classList.add('torn');
+        sessionStorage.torn = 'yes';
+      } catch {}
+    </script>
   </head>
   <body>
+    <Tear />
     <main>
       <div class="hero" id="hero" data-wine="rose">
         <header>
@@ -189,6 +201,15 @@ const places = [
       <section class="real">
         <div>
           <h2>{text.real}</h2>
+          <img
+            class="card"
+            src={card.src}
+            width={card.width}
+            height={card.height}
+            alt={text.card}
+            loading="lazy"
+            decoding="async"
+          />
           <p>{text.realText}</p>
           <div class="go">
             <button
@@ -214,8 +235,12 @@ const places = [
             <path d="M88 0h64v84H88z" fill="#ffd9e6"></path>
           </svg>
           <div class="label" id="label">
-            {[...'HOTLINE', ...site.phone].map((letter) => (
-              <b>{letter}</b>
+            {[site.name, site.phone].map((line) => (
+              <span>
+                {[...line].map((letter) => (
+                  <b>{letter}</b>
+                ))}
+              </span>
             ))}
           </div>
           <div class="ice">

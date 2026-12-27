@@ -1,0 +1,108 @@
+---
+import card from '../assets/card.webp';
+import { tear } from '../lib/tear';
+---
+
+<!-- His own card opens the site. It is torn in two, and so is the screen. -->
+<div class="tear" aria-hidden="true" style={`--tear: ${tear}`}>
+  <i class="left"></i>
+  <i class="right"></i>
+  <div class="left">
+    <img src={card.src} alt="" fetchpriority="high" />
+  </div>
+  <div class="right">
+    <img src={card.src} alt="" />
+  </div>
+</div>
+
+<style>
+  .tear {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    animation: over 0s 1.8s both;
+  }
+  .tear > * {
+    grid-area: 1/1;
+    position: relative;
+    width: min(92vw, 84svh);
+    aspect-ratio: 1200/724;
+    transform-origin: 50% calc(50% + 50lvh);
+    animation-duration: 0.75s;
+    animation-delay: 1.05s;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+    animation-fill-mode: both;
+  }
+  .tear > ::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - 60vw);
+    top: calc(50% - 60lvh);
+    width: 120vw;
+    height: 120lvh;
+    background: var(--pink);
+  }
+  /* The paper inside, along the tear. */
+  .tear > i::before {
+    background: #fff;
+  }
+  .tear > .left {
+    clip-path: polygon(-900% -900%, var(--tear), -900% 900%);
+    animation-name: left;
+  }
+  .tear > .right {
+    clip-path: polygon(900% -900%, var(--tear), 900% 900%);
+    animation-name: right;
+  }
+  i.left {
+    left: 0.8%;
+  }
+  i.right {
+    left: -0.8%;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: scale(1.4) rotate(6deg);
+    }
+  }
+  @keyframes left {
+    40% {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: translate(-85vw, 8vh) rotate(-26deg);
+    }
+  }
+  @keyframes right {
+    40% {
+      transform: rotate(5deg);
+    }
+    to {
+      transform: translate(85vw, 8vh) rotate(26deg);
+    }
+  }
+  @keyframes over {
+    to {
+      visibility: hidden;
+    }
+  }
+  :global(.torn) .tear {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tear {
+      display: none;
+    }
+  }
+</style>
