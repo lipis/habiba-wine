@@ -3,6 +3,7 @@ import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import '@fontsource-variable/commissioner';
 import '@fontsource/oi';
 import '../styles/global.css';
+import photo from '../assets/photo.webp';
 import * as site from '../data/site';
 import { figure, moves } from '../lib/dancers';
 import { languages } from '../text';
@@ -24,6 +25,7 @@ const live = site.domain && Astro.site!.hostname.endsWith(site.domain);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const share = new URL(`${base}${locale}.png`, Astro.site).href;
 const [madeBefore, madeAfter] = text.made.split('{lipis}');
+const [withBefore, withAfter] = text.with.split('{link}');
 const instagram = (user: string) => `https://www.instagram.com/${user}/`;
 const tel = `tel:+${site.phone}`;
 const keys = [...'123456789*0#'];
@@ -239,14 +241,42 @@ const places = [
           </div>
         </div>
       </section>
-      <section class="who">
+      <section class="who" id="about">
         <h2>{text.who}</h2>
-        <div>
+        <figure class="photo" id="photo">
+          <div>
+            <img
+              src={photo.src}
+              width={photo.width}
+              height={photo.height}
+              alt={text.photo}
+              loading="lazy"
+              decoding="async"
+            />
+            <canvas aria-hidden="true"></canvas>
+          </div>
+          <figcaption>
+            <span>
+              {withBefore}
+              <a href={instagram(site.friend)}>@{site.friend}</a>
+              {withAfter}
+            </span>
+            <button
+              type="button"
+              hidden
+              data-wash={text.wash}
+              data-print={text.dry}
+            >
+              {text.wash}
+            </button>
+          </figcaption>
+        </figure>
+        <div class="story">
           {text.whoText.map((paragraph) => (
             <p>{paragraph}</p>
           ))}
         </div>
-        <figure>
+        <figure class="quote">
           <blockquote>{text.quote}</blockquote>
           <figcaption>
             <a
@@ -321,6 +351,7 @@ const places = [
     />
     <script>
       import '../scripts/hotline';
+      import '../scripts/photo';
     </script>
   </body>
 </html>

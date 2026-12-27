@@ -29,6 +29,10 @@ export default {
   dry: 'Print it again',
   save: 'Save the number before it runs',
   who: 'From the decks to the vines',
+  photo:
+    'Two smiling faces under strings of lights, with a bottle of wine labelled Alexandre held above them.',
+  with: 'With {link}',
+  wash: 'Wash the ink off',
   whoText: [
     'Habiba Wine is Nikolaos Symeonidis. He studied classical guitar, went to Andalusia for flamenco, opened a record store in Seville and played records in Ibiza.',
     'He didn’t drink wine until 2019. Then natural wine made him a farmer on Tinos, and later the host of a small wine shop and bar in a market on Syros. Today he makes wine, distributes it, and still brings the records.',

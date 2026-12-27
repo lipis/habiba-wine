@@ -29,6 +29,11 @@ export interface Text {
   dry: string;
   save: string;
   who: string;
+  /** What the photo shows, for people who can't see it. */
+  photo: string;
+  /** The Instagram name goes in place of {link}. */
+  with: string;
+  wash: string;
   whoText: string[];
   quote: string;
   source: string;

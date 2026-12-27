@@ -6,6 +6,8 @@ export const phone = '33744812190';
 export const lines = ['3374', '481', '2190'];
 
 export const instagram = 'habiba.wine';
+/** On the photo in the about part, linked to Instagram. */
+export const friend = 'lipis';
 export const shop = 'https://090b15-4.myshopify.com';
 
 /** The pop-up. It leaves the page by itself after its last day. */

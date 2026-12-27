@@ -30,6 +30,10 @@ export default {
   dry: 'Réimprimer',
   save: 'Garder le numéro avant qu’il ne coule',
   who: 'Des platines aux vignes',
+  photo:
+    'Deux visages souriants sous des guirlandes lumineuses, avec une bouteille de vin étiquetée Alexandre au-dessus d’eux.',
+  with: 'Avec {link}',
+  wash: 'Laver l’encre',
   whoText: [
     'Habiba Wine, c’est Nikolaos Symeonidis. Il a étudié la guitare classique, il est parti en Andalousie pour le flamenco, a ouvert un magasin de disques à Séville et a mixé à Ibiza.',
     'Il ne buvait pas de vin avant 2019. Puis le vin nature a fait de lui un agriculteur à Tinos, et plus tard l’hôte d’une petite cave à vin et bar dans un marché de Syros. Aujourd’hui il fait du vin, en distribue, et apporte toujours les disques.',
