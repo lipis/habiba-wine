@@ -1,4 +1,4 @@
-export const name = 'Habiba Wine';
+export const name = 'Hotline';
 
 /** The number on the label of Hotline. The site dials it, digit by digit. */
 export const phone = '33744812190';
