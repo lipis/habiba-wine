@@ -55,6 +55,9 @@ export interface Text {
   draft: string;
   /** Lipis goes in place of {lipis}. */
   made: string;
+  /** On the page for a wrong address. */
+  lost: string;
+  lostLink: string;
 }
 
 export const languages: Record<string, Text> = { en, el, fr };

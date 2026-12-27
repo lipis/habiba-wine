@@ -1,0 +1,36 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import '@fontsource-variable/commissioner';
+import '@fontsource/oi';
+import '../styles/global.css';
+import { name } from '../data/site';
+import { languages } from '../text';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404, {name}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="lost">
+      <h1>404</h1>
+      {Object.entries(languages).map(([locale, { lost, lostLink }]) => (
+        <p lang={locale}>
+          {lost} <a href={getRelativeLocaleUrl(locale)}>{lostLink}</a>
+        </p>
+      ))}
+    </main>
+    <footer>
+      <span>
+        Made with ❤️ by <a href="https://lipis.dev">Lipis</a>
+      </span>
+    </footer>
+  </body>
+</html>

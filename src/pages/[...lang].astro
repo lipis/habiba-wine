@@ -87,78 +87,83 @@ const places = [
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div class="hero" id="hero" data-wine="rose">
-      <header>
-        <h1>{site.name}</h1>
-        <nav aria-label={text.languages}>
-          {Object.entries(languages).map(([other, { name, flag }]) => (
-            <a
-              href={getRelativeLocaleUrl(other)}
-              lang={other}
-              hreflang={other}
-              aria-label={name}
-              aria-current={other === locale ? 'page' : undefined}
-            >
-              <img
-                src={flags[`/node_modules/flag-icons/flags/4x3/${flag}.svg`]}
-                alt=""
-                width="24"
-                height="18"
-              />
-              {other.toUpperCase()}
-            </a>
-          ))}
-        </nav>
-      </header>
-      <div class="poster">
-        <a class="number" id="number" href={tel} aria-label={`+${site.phone}`}>
-          {site.lines.map((line) => (
-            <span>
-              {[...line].map((digit) => (
-                <b>{digit}</b>
-              ))}
-            </span>
-          ))}
-        </a>
-        <svg class="dancers" viewBox="28 70 532 504" aria-hidden="true">
-          {(['her', 'him'] as const).map((who) => (
-            <g class={who} id={who}>
-              {(['lines', 'shape', 'cut', 'holes'] as const).map((part) => (
-                <path class={part} d={picture[who][part]} />
-              ))}
-            </g>
-          ))}
-          <path id="wine" d={picture.wine}></path>
-        </svg>
-      </div>
-      <div class="phone">
-        <h2>{text.headline}</h2>
-        <p class="screen" id="screen" aria-live="polite">
-          <strong></strong>
-          <span>{text.hello}</span>
-        </p>
-        <div class="keys" role="group" aria-label={text.keypad}>
-          {keys.map((key, i) => {
-            const wine = site.wines.find((wine) => wine.key === key);
-            return (
-              <button type="button" data-key={key} data-color={wine?.color}>
-                <b>{key}</b>
-                <small>{small[key] ?? letters[i]}</small>
-              </button>
-            );
-          })}
-        </div>
-        <div class="go">
-          <button class="btn alt" type="button" id="dial">
-            {text.dial}
-          </button>
-          <a class="btn" href={tel}>
-            {text.call}
-          </a>
-        </div>
-      </div>
-    </div>
     <main>
+      <div class="hero" id="hero" data-wine="rose">
+        <header>
+          <h1>{site.name}</h1>
+          <nav aria-label={text.languages}>
+            {Object.entries(languages).map(([other, { name, flag }]) => (
+              <a
+                href={getRelativeLocaleUrl(other)}
+                lang={other}
+                hreflang={other}
+                aria-label={`${other.toUpperCase()}, ${name}`}
+                aria-current={other === locale ? 'page' : undefined}
+              >
+                <img
+                  src={flags[`/node_modules/flag-icons/flags/4x3/${flag}.svg`]}
+                  alt=""
+                  width="24"
+                  height="18"
+                />
+                {other.toUpperCase()}
+              </a>
+            ))}
+          </nav>
+        </header>
+        <div class="poster">
+          <a
+            class="number"
+            id="number"
+            href={tel}
+            aria-label={`+${site.phone}`}
+          >
+            {site.lines.map((line) => (
+              <span>
+                {[...line].map((digit) => (
+                  <b>{digit}</b>
+                ))}
+              </span>
+            ))}
+          </a>
+          <svg class="dancers" viewBox="28 70 532 504" aria-hidden="true">
+            {(['her', 'him'] as const).map((who) => (
+              <g class={who} id={who}>
+                {(['lines', 'shape', 'cut', 'holes'] as const).map((part) => (
+                  <path class={part} d={picture[who][part]} />
+                ))}
+              </g>
+            ))}
+            <path id="wine" d={picture.wine}></path>
+          </svg>
+        </div>
+        <div class="phone">
+          <h2>{text.headline}</h2>
+          <p class="screen" id="screen" aria-live="polite">
+            <strong></strong>
+            <span>{text.hello}</span>
+          </p>
+          <div class="keys" role="group" aria-label={text.keypad}>
+            {keys.map((key, i) => {
+              const wine = site.wines.find((wine) => wine.key === key);
+              return (
+                <button type="button" data-key={key} data-color={wine?.color}>
+                  <b>{key}</b>
+                  <small>{small[key] ?? letters[i]}</small>
+                </button>
+              );
+            })}
+          </div>
+          <div class="go">
+            <button class="btn alt" type="button" id="dial">
+              {text.dial}
+            </button>
+            <a class="btn" href={tel}>
+              {text.call}
+            </a>
+          </div>
+        </div>
+      </div>
       <section class="wines">
         <h2>{text.list}</h2>
         <p class="lead">{text.listNote}</p>

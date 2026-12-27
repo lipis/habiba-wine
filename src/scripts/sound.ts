@@ -1,6 +1,7 @@
 let context: AudioContext | undefined;
 let out: GainNode;
 let echo: DelayNode;
+let drive: WaveShaperNode;
 let ice: BiquadFilterNode;
 let noise: AudioBuffer;
 
@@ -10,7 +11,7 @@ const bar = beat * 4;
 const audio = () => {
   if (!context) {
     context = new AudioContext();
-    out = new GainNode(context, { gain: 0.6 });
+    out = new GainNode(context, { gain: 0.7 });
     ice = new BiquadFilterNode(context, { frequency: 20000, Q: 1 });
     echo = new DelayNode(context, { delayTime: beat * 0.75 });
     const again = new GainNode(context, { gain: 0.3 });
@@ -20,6 +21,15 @@ const audio = () => {
       attack: 0.004,
       release: 0.12,
     });
+    // Overdriven drums and bass are heard on the small speaker of a phone too.
+    drive = new WaveShaperNode(context, {
+      curve: Float32Array.from(
+        { length: 255 },
+        (_, i) => Math.tanh((i / 127 - 1) * 4) / 2,
+      ),
+      oversample: '2x',
+    });
+    drive.connect(out);
     echo.connect(again).connect(echo);
     again.connect(out);
     out.connect(ice).connect(glue).connect(context.destination);
@@ -33,13 +43,19 @@ const audio = () => {
 };
 
 /** A sound that comes up at once and is gone after its length. */
-const fade = (at: number, volume: number, length: number, hold = 0) => {
+const fade = (
+  at: number,
+  volume: number,
+  length: number,
+  hold = 0,
+  driven = false,
+) => {
   const gain = new GainNode(audio(), { gain: 0 });
   gain.gain.setValueAtTime(0, at);
   gain.gain.linearRampToValueAtTime(volume, at + 0.003);
   gain.gain.setValueAtTime(volume, at + 0.003 + hold);
   gain.gain.exponentialRampToValueAtTime(0.001, at + length);
-  gain.connect(out);
+  gain.connect(driven ? drive : out);
   return gain;
 };
 
@@ -76,7 +92,7 @@ const notes = (key: string) => {
 /** A key of the phone. */
 export const beep = (key: string) => {
   const at = audio().currentTime;
-  const gain = fade(at, 0.17, 0.2, 0.12);
+  const gain = fade(at, 0.12, 0.2, 0.12);
   for (const note of notes(key)) tone(gain, at, 0.2, note);
 };
 
@@ -85,10 +101,10 @@ const stab = (key: string, at: number) => {
   const filter = new BiquadFilterNode(audio(), { Q: 7 });
   filter.frequency.setValueAtTime(3200, at);
   filter.frequency.exponentialRampToValueAtTime(420, at + 0.13);
-  const gain = fade(at, 0.13, 0.15);
+  const gain = fade(at, 0.3, 0.15);
   gain.connect(echo);
   filter.connect(gain);
-  const clean = fade(at, 0.1, 0.11, 0.05);
+  const clean = fade(at, 0.2, 0.11, 0.05);
   for (const note of notes(key)) {
     tone(filter, at, 0.15, note / 2, 'sawtooth');
     tone(clean, at, 0.11, note);
@@ -96,7 +112,7 @@ const stab = (key: string, at: number) => {
 };
 
 const kick = (at: number) => {
-  const drum = tone(fade(at, 1, 0.3, 0.05), at, 0.3, 240);
+  const drum = tone(fade(at, 1, 0.3, 0.02, true), at, 0.3, 240);
   drum.frequency.setValueAtTime(240, at);
   drum.frequency.exponentialRampToValueAtTime(48, at + 0.09);
   hiss(at, 0.16, 0.012, 2000);
@@ -106,11 +122,11 @@ const bass = (at: number, note: number) => {
   const filter = new BiquadFilterNode(audio(), { Q: 5 });
   filter.frequency.setValueAtTime(1100, at);
   filter.frequency.exponentialRampToValueAtTime(160, at + 0.1);
-  filter.connect(fade(at, 0.34, 0.115));
+  filter.connect(fade(at, 0.16, 0.115, 0, true));
   tone(filter, at, 0.115, note, 'sawtooth');
 };
 
-const clap = (at: number, volume = 0.34) => {
+const clap = (at: number, volume = 0.4) => {
   hiss(at, volume * 0.7, 0.02, 1100);
   hiss(at + 0.014, volume, 0.16, 1100);
 };
@@ -126,6 +142,11 @@ export const rave = (
   number: string,
   heard: (step: number, digit?: string) => void,
 ) => {
+  // An iPhone on silent plays it too, because somebody asked for a party.
+  const { audioSession } = navigator as Navigator & {
+    audioSession?: { type: string };
+  };
+  if (audioSession) audioSession.type = 'playback';
   let step = 0;
   let next = audio().currentTime + 0.06;
   let on = true;

@@ -611,6 +611,19 @@ figcaption {
   background: none;
   color: #fff;
 }
+.lost {
+  min-height: 85svh;
+  padding: 3rem var(--side);
+  display: grid;
+  gap: 0.75rem;
+  align-content: center;
+}
+.lost h1 {
+  font-size: min(31vw, 20rem);
+}
+.lost a {
+  font-weight: 700;
+}
 footer {
   padding: 1.5rem var(--side);
   display: flex;

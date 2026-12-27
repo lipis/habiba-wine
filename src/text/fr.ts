@@ -60,4 +60,6 @@ export default {
     'L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
   draft: 'Brouillon, pas encore un site officiel',
   made: 'Fait avec ❤️ par {lipis}',
+  lost: 'Le numéro que vous avez composé n’est pas attribué.',
+  lostLink: 'Composez le nôtre',
 } satisfies Text;

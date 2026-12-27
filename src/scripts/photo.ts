@@ -25,44 +25,51 @@ const pixels = (image: HTMLImageElement, height: number, blur = 1) => {
 };
 
 const light = (data: Uint8ClampedArray, i: number) =>
-  (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
+  data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
 
-const inks = [
-  [255, 255, 255],
-  [218, 44, 112],
-  [20, 51, 196],
-  [17, 8, 84],
-];
+/** How much ink each tone takes, from the darkest to the lightest. */
+const pink = new Float32Array(256);
+const blue = pink.map((_, i) => {
+  const l = Math.min(1, Math.max(0, (i / 255 - 0.03) / 0.8)) ** 0.74;
+  const ink = 1 - smooth(l, 0.1, 0.62);
+  pink[i] = (1 - smooth(l, 0.34, 1)) * (1 - 0.65 * smooth(ink, 0.55, 1));
+  return ink;
+});
+
+/** Paper, pink, blue, and one on top of the other. The red comes last. */
+const inks = [0xffffffff, 0xff702cda, 0xffc43314, 0xff540811];
 
 /** Makes the print: grains of pink for the skin, blue for the shadows. */
 const etch = (image: HTMLImageElement, height: number) => {
   const photo = pixels(image, height);
   const around = pixels(image, height, 60);
-  const page = new ImageData(width, height);
-  const pink = new Float32Array(width * height);
-  const blue = new Float32Array(width * height);
-  for (let i = 0; i < pink.length; i++) {
+  const tones = new Uint8ClampedArray(width * height);
+  for (let i = 0; i < tones.length; i++) {
     const tone = light(photo, i * 4);
-    const local = tone + (tone - light(around, i * 4)) * 0.45;
-    const l = Math.min(1, Math.max(0, (local - 0.03) / 0.8)) ** 0.74;
-    blue[i] = 1 - smooth(l, 0.1, 0.62);
-    pink[i] = (1 - smooth(l, 0.34, 1)) * (1 - 0.65 * smooth(blue[i], 0.55, 1));
+    tones[i] = tone + (tone - light(around, i * 4)) * 0.45;
   }
-  for (let i = 0; i < pink.length; i++) {
+  const page = new ImageData(width, height);
+  const grains = new Uint32Array(page.data.buffer);
+  for (let i = 0; i < grains.length; i++) {
     // The pink plate is a hair off, as on a real press.
-    const off = Math.min(pink.length - 1, i + width - 2);
-    const ink =
-      (pink[off] > Math.random() ? 1 : 0) + (blue[i] > Math.random() ? 2 : 0);
-    page.data.set(inks[ink], i * 4);
-    page.data[i * 4 + 3] = 255;
+    const off = Math.min(grains.length - 1, i + width - 2);
+    grains[i] =
+      inks[
+        (pink[tones[off]] > Math.random() ? 1 : 0) +
+          (blue[tones[i]] > Math.random() ? 2 : 0)
+      ];
   }
   const print = paper(height);
   print.getContext('2d')!.putImageData(page, 0, 0);
   return print;
 };
 
-const develop = (figure: HTMLElement) => {
+const develop = async (figure: Element) => {
   const image = figure.querySelector('img')!;
+  if (!image.complete || !image.naturalWidth)
+    await new Promise((loaded) =>
+      image.addEventListener('load', loaded, { once: true }),
+    );
   const canvas = figure.querySelector('canvas')!;
   const button = figure.querySelector('button')!;
   const height = Math.round((width * image.naturalHeight) / image.naturalWidth);
@@ -169,9 +176,15 @@ const develop = (figure: HTMLElement) => {
   watcher.observe(figure);
 };
 
-// Without the print, the photo itself is still there.
-for (const figure of document.querySelectorAll<HTMLElement>('.photo')) {
-  const image = figure.querySelector('img')!;
-  if (image.complete && image.naturalWidth) develop(figure);
-  else image.addEventListener('load', () => develop(figure), { once: true });
-}
+// Each photo is printed shortly before it is seen.
+const near = new IntersectionObserver(
+  (figures) => {
+    for (const { isIntersecting, target } of figures) {
+      if (!isIntersecting) continue;
+      near.unobserve(target);
+      develop(target);
+    }
+  },
+  { rootMargin: '600px' },
+);
+for (const figure of document.querySelectorAll('.photo')) near.observe(figure);

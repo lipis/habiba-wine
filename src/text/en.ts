@@ -57,4 +57,6 @@ export default {
   moderation: 'Alcohol is harmful to your health. Drink in moderation.',
   draft: 'Draft, not an official website yet',
   made: 'Made with ❤️ by {lipis}',
+  lost: 'The number you have dialed is not in service.',
+  lostLink: 'Dial ours',
 } satisfies Text;
