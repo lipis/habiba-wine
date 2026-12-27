@@ -1,0 +1,619 @@
+:root {
+  --pink: #d8236a;
+  --blue: #1433c4;
+  --blush: #ffd9e6;
+  --red: #8f1238;
+  --rose: #ff8fb0;
+  --white: #f3d96b;
+  --side: max(1.25rem, calc((100vw - 76rem) / 2));
+  font:
+    1.0625rem/1.55 'Commissioner Variable',
+    sans-serif;
+  color: var(--blue);
+  background: #fff;
+  -webkit-text-size-adjust: 100%;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+.number,
+.label,
+.keys b,
+.wines b,
+blockquote,
+.big {
+  font-family: Oi, 'Commissioner Variable', serif;
+  font-weight: 400;
+}
+h2 {
+  font-size: clamp(1.9rem, 6.4vw, 4rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.btn {
+  min-height: 3.25rem;
+  padding: 0.7rem 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--pink);
+  border-radius: 2rem;
+  background: var(--pink);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.alt {
+  background: none;
+  color: var(--blue);
+  border-color: var(--blue);
+}
+.btn:active {
+  transform: translateY(2px);
+}
+
+/* The poster and the phone */
+.hero {
+  min-height: 100svh;
+  padding: 0 var(--side) 1.5rem;
+  display: grid;
+  grid-template: auto auto 1fr / minmax(0, 1fr);
+  overflow: clip;
+  background: #fff;
+}
+header {
+  padding: 0.4rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+h1 {
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--pink);
+}
+nav {
+  display: flex;
+  gap: 0.2rem;
+}
+nav a {
+  min-height: 2.75rem;
+  padding: 0 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+nav a[aria-current] {
+  text-decoration: underline 2px;
+}
+nav img {
+  width: 1.25rem;
+  height: auto;
+}
+.poster {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+.poster > * {
+  grid-area: 1/1;
+}
+.number {
+  width: 100%;
+  display: grid;
+  font-size: min(24vw, 13svh);
+  line-height: 0.86;
+  text-decoration: none;
+}
+.number span {
+  display: flex;
+  justify-content: space-between;
+}
+.number b {
+  flex: 1;
+  text-align: center;
+  font-weight: 400;
+  color: #fff;
+  -webkit-text-stroke: 2px #8d9be2;
+  transform-origin: top;
+}
+.number .on {
+  color: var(--blush);
+  -webkit-text-stroke-color: var(--pink);
+}
+.dancers {
+  height: min(80vw, 38svh);
+  max-width: 100%;
+  overflow: visible;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.dancers g {
+  mix-blend-mode: multiply;
+}
+.her {
+  color: var(--pink);
+}
+.him {
+  color: var(--blue);
+}
+.shape {
+  fill: currentColor;
+}
+.lines,
+.cut {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.cut {
+  stroke: #fff;
+  stroke-width: 4;
+}
+.phone {
+  align-self: end;
+  width: 100%;
+  max-width: 26rem;
+  margin: 0.75rem auto 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.phone h2 {
+  font-size: 1.3rem;
+}
+.screen {
+  min-height: 3.9rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.screen strong {
+  display: block;
+  font-size: 1.125rem;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+.keys button {
+  height: clamp(2.75rem, 6svh, 4rem);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--blue);
+  border-radius: 1.2rem;
+  background: #fff;
+  color: var(--blue);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.keys b {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.keys small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.keys .down {
+  background: var(--blush);
+  transform: translateY(2px);
+}
+.keys .down[data-color='red'] {
+  background: var(--red);
+  color: #fff;
+}
+.keys .down[data-color='rose'] {
+  background: var(--rose);
+}
+.keys .down[data-color='white'] {
+  background: var(--white);
+}
+.phone .btn {
+  flex: 1 1 9rem;
+  padding-inline: 0.8rem;
+}
+
+/* The rave */
+.hero,
+.hero :not(.keys *) {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.rave {
+  background: var(--pink);
+  color: #fff;
+}
+.rave h1 {
+  color: #fff;
+}
+.rave .dancers,
+.rave .dancers g {
+  mix-blend-mode: normal;
+}
+.rave .her {
+  color: #fff;
+}
+.rave .her .cut {
+  stroke: var(--pink);
+}
+.rave .number .on {
+  color: var(--pink);
+  -webkit-text-stroke-color: #ff9dc0;
+}
+.rave .btn {
+  background: #fff;
+  color: var(--pink);
+  border-color: #fff;
+}
+.rave .btn.alt {
+  background: none;
+  color: #fff;
+}
+
+/* The ink that washes off */
+.wet b {
+  animation: run 2.6s ease-in both;
+}
+.wet b:nth-child(3n) {
+  animation-delay: 0.7s;
+}
+.wet b:nth-child(3n + 1) {
+  animation-delay: 0.25s;
+}
+.wet b:nth-child(4n) {
+  animation-duration: 3.4s;
+}
+.number.wet span:last-child b:last-child {
+  animation-delay: 1.6s;
+}
+@keyframes run {
+  30% {
+    filter: blur(1px);
+    transform: scaleY(1.15);
+  }
+  70% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(0.35em) scaleY(2.1);
+  }
+}
+
+/* The rest of the page */
+section {
+  padding: clamp(3.5rem, 9vw, 7rem) var(--side);
+}
+.lead {
+  max-width: 36rem;
+  margin-top: 1rem;
+}
+.wines {
+  background: var(--blue);
+  color: #fff;
+}
+.wines ol {
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid #fff5;
+}
+.wines li a {
+  padding: 0.8rem 0;
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 2px solid #fff5;
+  text-decoration: none;
+}
+.wines li b {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  line-height: 1;
+  background: var(--white);
+  color: var(--blue);
+}
+.wines li b[data-color='red'] {
+  background: var(--red);
+  color: #fff;
+}
+.wines li b[data-color='rose'] {
+  background: var(--rose);
+}
+.wines li strong {
+  display: block;
+  font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+  line-height: 1.25;
+}
+.wines li a:hover strong {
+  text-decoration: underline;
+}
+.wines .btn {
+  background: #fff;
+  border-color: #fff;
+  color: var(--blue);
+}
+.real {
+  padding-bottom: 0;
+  display: grid;
+  gap: 2.5rem;
+  background: var(--blush);
+  overflow: clip;
+}
+.real p {
+  max-width: 34rem;
+  margin: 1.25rem 0 1.75rem;
+}
+.bucket {
+  position: relative;
+  justify-self: center;
+  width: 15rem;
+  height: 30rem;
+}
+.bottle {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  transition: transform 1s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.label {
+  position: absolute;
+  top: 19rem;
+  left: 1.9rem;
+  width: 11.2rem;
+  height: 9rem;
+  padding: 0.7rem 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  background: #fff;
+  color: var(--pink);
+  font-size: 1.52rem;
+  line-height: 1.15;
+  transition: transform 1s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.label b {
+  font-weight: 400;
+  transform-origin: top;
+}
+.bucket.wet .bottle,
+.bucket.wet .label {
+  transform: translateY(1.6rem);
+}
+.ice {
+  position: absolute;
+  inset: auto -5rem -1rem;
+  height: 5rem;
+}
+.ice i {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--n) * 11%);
+  width: 3.6rem;
+  aspect-ratio: 1;
+  border: 3px solid var(--blue);
+  border-radius: 0.8rem;
+  background: #ffffffd9;
+  transform: translateY(calc(5rem + var(--n) * 3px)) rotate(var(--r));
+  transition: transform 0.8s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.wet .ice i {
+  transform: translateY(var(--y)) rotate(calc(var(--r) * -1));
+}
+.ice i:nth-child(1) {
+  --n: 0;
+  --r: 12deg;
+  --y: 0.4rem;
+}
+.ice i:nth-child(2) {
+  --n: 1;
+  --r: -18deg;
+  --y: -0.8rem;
+}
+.ice i:nth-child(3) {
+  --n: 2;
+  --r: 30deg;
+  --y: 0.2rem;
+}
+.ice i:nth-child(4) {
+  --n: 3;
+  --r: -8deg;
+  --y: -1.1rem;
+}
+.ice i:nth-child(5) {
+  --n: 4;
+  --r: 22deg;
+  --y: 0;
+}
+.ice i:nth-child(6) {
+  --n: 5;
+  --r: -26deg;
+  --y: -1rem;
+}
+.ice i:nth-child(7) {
+  --n: 6;
+  --r: 9deg;
+  --y: 0.3rem;
+}
+.ice i:nth-child(8) {
+  --n: 7;
+  --r: -14deg;
+  --y: -0.7rem;
+}
+.ice i:nth-child(9) {
+  --n: 8;
+  --r: 27deg;
+  --y: 0.5rem;
+}
+.who {
+  display: grid;
+  gap: 1.75rem;
+}
+.who p {
+  max-width: 36rem;
+}
+.who p + p {
+  margin-top: 1rem;
+}
+blockquote {
+  font-size: clamp(1.7rem, 5vw, 3.2rem);
+  line-height: 1.2;
+  color: var(--pink);
+  text-wrap: balance;
+}
+figcaption {
+  margin-top: 0.75rem;
+}
+.places {
+  padding-top: 0;
+}
+.places ul {
+  margin-top: 1.75rem;
+  padding: 0;
+  display: grid;
+  gap: 1.75rem;
+  list-style: none;
+}
+.places h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.last {
+  background: var(--pink);
+  color: #fff;
+}
+.big {
+  display: block;
+  margin: 1rem 0 2rem;
+  font-size: min(8.7vw, 7rem);
+  line-height: 1.1;
+  text-decoration: none;
+}
+.last .btn {
+  background: #fff;
+  color: var(--pink);
+  border-color: #fff;
+}
+.last .btn.alt {
+  background: none;
+  color: #fff;
+}
+footer {
+  padding: 1.5rem var(--side);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 56rem) {
+  .hero {
+    grid-template: auto 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+  header {
+    grid-column: 1/-1;
+  }
+  h1 {
+    font-size: 1.9rem;
+  }
+  .number {
+    font-size: min(13.6vw, 12rem, 29svh);
+  }
+  .dancers {
+    height: min(48vw, 82svh);
+  }
+  .phone {
+    align-self: center;
+    margin: 0;
+    max-width: 28rem;
+    gap: 1rem;
+  }
+  .phone h2 {
+    font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+  }
+  .keys button {
+    height: min(4.4rem, 9svh);
+  }
+  .wines ol {
+    display: grid;
+    grid-template: repeat(5, auto) / 1fr 1fr;
+    grid-auto-flow: column;
+    column-gap: 4rem;
+  }
+  .real {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .real > :first-child {
+    padding-bottom: 6rem;
+    align-self: center;
+  }
+  .who {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem 5rem;
+  }
+  .who figure {
+    grid-column: 1/-1;
+  }
+  .places ul {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .wet b {
+    transition: none !important;
+  }
+  .wet b {
+    animation: fade 2s both;
+  }
+  @keyframes fade {
+    to {
+      opacity: 0;
+    }
+  }
+}

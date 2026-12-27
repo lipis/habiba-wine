@@ -1,0 +1,326 @@
+---
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+import '@fontsource-variable/commissioner';
+import '@fontsource/oi';
+import '../styles/global.css';
+import * as site from '../data/site';
+import { figure, moves } from '../lib/dancers';
+import { languages } from '../text';
+
+export const getStaticPaths = () =>
+  Object.keys(languages).map((locale) => ({
+    params: { lang: locale === 'en' ? undefined : locale },
+    props: { locale },
+  }));
+
+const { locale } = Astro.props;
+const text = languages[locale];
+const flags = import.meta.glob<string>(
+  '/node_modules/flag-icons/flags/4x3/{gb,gr,fr}.svg',
+  { eager: true, query: '?url', import: 'default' },
+);
+const title = `${site.name}, ${text.title}`;
+const live = site.domain && Astro.site!.hostname.endsWith(site.domain);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const share = new URL(`${base}${locale}.png`, Astro.site).href;
+const [madeBefore, madeAfter] = text.made.split('{lipis}');
+const instagram = (user: string) => `https://www.instagram.com/${user}/`;
+const tel = `tel:+${site.phone}`;
+const keys = [...'123456789*0#'];
+const letters = ['', 'abc', 'def', 'ghi', 'jkl', 'mno', 'pqrs', 'tuv', 'wxyz'];
+const small: Record<string, string> = {
+  '*': text.keys.ice,
+  '#': text.keys.rave,
+  '0': '+',
+};
+const dancers = (['her', 'him'] as const).map((who) => ({
+  who,
+  ...figure(moves[0][who], who, who === 'her' ? 185 : 385),
+}));
+const card = [
+  'BEGIN:VCARD',
+  'VERSION:3.0',
+  `N:;${site.name};;;`,
+  `FN:${site.name}`,
+  `ORG:${site.name}`,
+  `TEL;TYPE=CELL:+${site.phone}`,
+  `URL:${instagram(site.instagram)}`,
+  'END:VCARD',
+  '',
+].join('\r\n');
+const places = [
+  {
+    title: text.popup,
+    text: text.popupText,
+    link: '+Τροφή',
+    href: instagram(site.popup.instagram),
+    until: site.popup.until,
+  },
+  {
+    title: text.importer,
+    text: text.importerText,
+    link: 'Naked Friday Wines',
+    href: instagram('naked.friday.wines'),
+  },
+  {
+    title: text.bar,
+    text: text.barText,
+    link: 'Kissa',
+    href: instagram('kissa.paris'),
+  },
+];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{title}</title>
+    <meta name="description" content={text.description} />
+    {!live && <meta name="robots" content="noindex" />}
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href={getAbsoluteLocaleUrl(locale)} />
+    {Object.keys(languages).map((other) => (
+      <link
+        rel="alternate"
+        hreflang={other}
+        href={getAbsoluteLocaleUrl(other)}
+      />
+    ))}
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={text.description} />
+    <meta property="og:url" content={getAbsoluteLocaleUrl(locale)} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div class="hero" id="hero">
+      <header>
+        <h1>{site.name}</h1>
+        <nav aria-label={text.languages}>
+          {Object.entries(languages).map(([other, { name, flag }]) => (
+            <a
+              href={getRelativeLocaleUrl(other)}
+              lang={other}
+              hreflang={other}
+              aria-label={name}
+              aria-current={other === locale ? 'page' : undefined}
+            >
+              <img
+                src={flags[`/node_modules/flag-icons/flags/4x3/${flag}.svg`]}
+                alt=""
+                width="24"
+                height="18"
+              />
+              {other.toUpperCase()}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <div class="poster">
+        <a class="number" id="number" href={tel} aria-label={`+${site.phone}`}>
+          {site.lines.map((line) => (
+            <span>
+              {[...line].map((digit) => (
+                <b>{digit}</b>
+              ))}
+            </span>
+          ))}
+        </a>
+        <svg class="dancers" viewBox="0 0 560 580" aria-hidden="true">
+          {dancers.map(({ who, shape, cut, lines }) => (
+            <g class={who} id={who}>
+              <path class="lines" d={lines} />
+              <path class="shape" d={shape} />
+              <path class="cut" d={cut} />
+            </g>
+          ))}
+        </svg>
+      </div>
+      <div class="phone">
+        <h2>{text.headline}</h2>
+        <p class="screen" id="screen" aria-live="polite">
+          <strong></strong>
+          <span>{text.hello}</span>
+        </p>
+        <div class="keys" role="group" aria-label={text.keypad}>
+          {keys.map((key, i) => {
+            const wine = site.wines.find((wine) => wine.key === key);
+            return (
+              <button type="button" data-key={key} data-color={wine?.color}>
+                <b>{key}</b>
+                <small>{small[key] ?? letters[i]}</small>
+              </button>
+            );
+          })}
+        </div>
+        <div class="go">
+          <button class="btn alt" type="button" id="dial">
+            {text.dial}
+          </button>
+          <a class="btn" href={tel}>
+            {text.call}
+          </a>
+        </div>
+      </div>
+    </div>
+    <main>
+      <section class="wines">
+        <h2>{text.list}</h2>
+        <p class="lead">{text.listNote}</p>
+        <ol>
+          {site.wines.map((wine) => (
+            <li>
+              <a href={`${site.shop}/products/${wine.page}`}>
+                <b data-color={wine.color}>{wine.key}</b>
+                <span>
+                  <strong>{wine.name}</strong>
+                  <span>
+                    {wine.year}, {text.colors[wine.color]}. {wine.grapes}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a class="btn" href={`${site.shop}/`}>
+          {text.shop}
+        </a>
+      </section>
+      <section class="real">
+        <div>
+          <h2>{text.real}</h2>
+          <p>{text.realText}</p>
+          <div class="go">
+            <button
+              class="btn"
+              type="button"
+              id="ice"
+              data-ice={text.ice}
+              data-dry={text.dry}
+            >
+              {text.ice}
+            </button>
+            <a
+              class="btn alt"
+              download="habiba-wine.vcf"
+              href={`data:text/vcard;charset=utf-8,${encodeURIComponent(card)}`}
+            >
+              {text.save}
+            </a>
+          </div>
+        </div>
+        <div class="bucket" aria-hidden="true">
+          <svg class="bottle" viewBox="0 0 240 620">
+            <path
+              d="M92 8h56v150c0 44 70 60 70 140v322H22V298c0-80 70-96 70-140z"
+              fill="#1433c4"
+            ></path>
+            <path d="M88 0h64v84H88z" fill="#ffd9e6"></path>
+          </svg>
+          <div class="label" id="label">
+            {[...'HOTLINE', ...site.phone].map((letter) => (
+              <b>{letter}</b>
+            ))}
+          </div>
+          <div class="ice">
+            {Array.from({ length: 9 }, () => (
+              <i />
+            ))}
+          </div>
+        </div>
+      </section>
+      <section class="who">
+        <h2>{text.who}</h2>
+        <div>
+          {text.whoText.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+        <figure>
+          <blockquote>{text.quote}</blockquote>
+          <figcaption>
+            <a
+              href="https://houseofshila.com/project/habiba-wine/"
+              hreflang="en"
+            >
+              {text.source}
+            </a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="places">
+        <h2>{text.now}</h2>
+        <ul>
+          {places.map(({ title, text, link, href, until }) => {
+            const [before, after] = text.split('{link}');
+            return (
+              <li data-until={until}>
+                <h3>{title}</h3>
+                <p>
+                  {before}
+                  <a href={href}>{link}</a>
+                  {after}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section class="last">
+        <h2>{text.last}</h2>
+        <a class="big" href={tel}>
+          +{site.phone}
+        </a>
+        <div class="go">
+          <a class="btn" href={tel}>
+            {text.call}
+          </a>
+          <a class="btn alt" href={instagram(site.instagram)}>
+            Instagram
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>{text.moderation}</span>
+      <span>{text.draft}</span>
+      <span>
+        {madeBefore}
+        <a href="https://lipis.dev">Lipis</a>
+        {madeAfter}
+      </span>
+    </footer>
+    <script
+      id="text"
+      type="application/json"
+      is:inline
+      set:html={JSON.stringify({
+        phone: site.phone,
+        wines: site.wines.map((wine) => [
+          wine.key,
+          wine.name,
+          `${wine.year}, ${text.colors[wine.color]}. ${wine.grapes}`,
+        ]),
+        dial: text.dial,
+        stop: text.stop,
+        hello: text.hello,
+        rave: text.rave,
+        raveNote: text.raveNote,
+        melted: text.melted,
+      }).replace(/</g, '\\u003c')}
+    />
+    <script>
+      import '../scripts/hotline';
+    </script>
+  </body>
+</html>

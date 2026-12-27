@@ -1,0 +1,50 @@
+import type { Color } from '../data/site';
+import el from './el';
+import en from './en';
+import fr from './fr';
+
+export interface Text {
+  name: string;
+  flag: string;
+  languages: string;
+  title: string;
+  description: string;
+  headline: string;
+  hello: string;
+  keypad: string;
+  keys: { ice: string; rave: string };
+  dial: string;
+  stop: string;
+  call: string;
+  rave: string;
+  raveNote: string;
+  melted: string;
+  colors: Record<Color, string>;
+  list: string;
+  listNote: string;
+  shop: string;
+  real: string;
+  realText: string;
+  ice: string;
+  dry: string;
+  save: string;
+  who: string;
+  whoText: string[];
+  quote: string;
+  source: string;
+  now: string;
+  popup: string;
+  /** The name goes in place of the {link}. */
+  popupText: string;
+  importer: string;
+  importerText: string;
+  bar: string;
+  barText: string;
+  last: string;
+  moderation: string;
+  draft: string;
+  /** Lipis goes in place of {lipis}. */
+  made: string;
+}
+
+export const languages: Record<string, Text> = { en, el, fr };
