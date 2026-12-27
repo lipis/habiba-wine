@@ -78,14 +78,14 @@ a {
 /* The poster and the phone */
 .hero {
   min-height: 100svh;
-  padding: 0 var(--side) 1.5rem;
+  padding: 0 var(--side) 0.75rem;
   display: grid;
-  grid-template: auto auto 1fr / minmax(0, 1fr);
+  grid-template: auto minmax(12rem, 1fr) auto / minmax(0, 1fr);
   overflow: clip;
   background: #fff;
 }
 header {
-  padding: 0.4rem 0;
+  padding: 0.2rem 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,7 +118,7 @@ nav img {
   height: auto;
 }
 .poster {
-  position: relative;
+  container-type: size;
   isolation: isolate;
   display: grid;
   place-items: center;
@@ -129,7 +129,7 @@ nav img {
 .number {
   width: 100%;
   display: grid;
-  font-size: min(24vw, 13svh);
+  font-size: min(28.5cqw, 37cqh);
   line-height: 0.86;
   text-decoration: none;
 }
@@ -150,13 +150,13 @@ nav img {
   -webkit-text-stroke-color: var(--pink);
 }
 .dancers {
-  height: min(80vw, 38svh);
-  max-width: 100%;
+  height: min(94cqw, 100cqh);
   overflow: visible;
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-.dancers g {
+.dancers g,
+#wine {
   mix-blend-mode: multiply;
 }
 .her {
@@ -174,38 +174,62 @@ nav img {
   stroke: currentColor;
   stroke-width: 5;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .cut {
   stroke: #fff;
   stroke-width: 4;
 }
+.holes {
+  fill: #fff;
+  fill-rule: evenodd;
+}
+#wine {
+  fill: var(--rose);
+}
+[data-wine='red'] #wine {
+  fill: var(--red);
+}
+[data-wine='white'] #wine {
+  fill: var(--white);
+}
 .phone {
-  align-self: end;
   width: 100%;
   max-width: 26rem;
-  margin: 0.75rem auto 0;
+  margin: 0.5rem auto 0;
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .phone h2 {
-  font-size: 1.3rem;
+  font-size: clamp(1.1rem, 3.2svh, 1.3rem);
 }
+/* Always as high, so that the keys stay under the finger. */
 .screen {
-  min-height: 3.9rem;
+  height: 3rem;
   font-size: 0.9375rem;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 .screen strong {
   display: block;
   font-size: 1.125rem;
+  line-height: 1.3;
+}
+.screen span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+.screen strong:empty + span {
+  -webkit-line-clamp: 2;
 }
 .keys {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 .keys button {
-  height: clamp(2.75rem, 6svh, 4rem);
+  height: clamp(2.6rem, 6.1svh, 4rem);
   padding: 0;
   display: flex;
   align-items: center;
@@ -243,7 +267,9 @@ nav img {
 }
 .phone .btn {
   flex: 1 1 9rem;
-  padding-inline: 0.8rem;
+  min-height: 2.9rem;
+  padding: 0.3rem;
+  font-size: 1rem;
 }
 
 /* The rave */
@@ -262,7 +288,8 @@ nav img {
   color: #fff;
 }
 .rave .dancers,
-.rave .dancers g {
+.rave .dancers g,
+.rave #wine {
   mix-blend-mode: normal;
 }
 .rave .her {
@@ -270,6 +297,9 @@ nav img {
 }
 .rave .her .cut {
   stroke: var(--pink);
+}
+.rave .her .holes {
+  fill: var(--pink);
 }
 .rave .number .on {
   color: var(--pink);
@@ -501,17 +531,18 @@ section {
 }
 .photo > div {
   position: relative;
-  aspect-ratio: 2/3;
   background: var(--blush);
 }
-.photo img,
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .photo canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.photo canvas {
   cursor: pointer;
 }
 .photo figcaption {
@@ -543,9 +574,11 @@ figcaption {
 }
 .places {
   padding-top: 0;
+  scroll-margin-top: 2rem;
+  display: grid;
+  gap: 1.75rem;
 }
 .places ul {
-  margin-top: 1.75rem;
   padding: 0;
   display: grid;
   gap: 1.75rem;
@@ -554,6 +587,9 @@ figcaption {
 .places h3 {
   font-size: 1.25rem;
   line-height: 1.3;
+}
+.places .btn {
+  margin-top: 0.8rem;
 }
 .last {
   background: var(--pink);
@@ -584,9 +620,23 @@ footer {
   font-size: 0.9375rem;
 }
 
+@media (max-width: 22rem) {
+  nav img {
+    display: none;
+  }
+}
+@media (min-height: 47rem) {
+  .screen {
+    height: 4.4rem;
+  }
+  .screen span {
+    -webkit-line-clamp: 2;
+  }
+}
 @media (min-width: 56rem) {
   .hero {
-    grid-template: auto 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
+    padding-bottom: 2rem;
+    grid-template: auto minmax(30rem, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr);
     column-gap: clamp(2rem, 5vw, 5rem);
   }
   header {
@@ -594,12 +644,6 @@ footer {
   }
   h1 {
     font-size: 1.9rem;
-  }
-  .number {
-    font-size: min(13.6vw, 12rem, 29svh);
-  }
-  .dancers {
-    height: min(48vw, 82svh);
   }
   .phone {
     align-self: center;
@@ -609,6 +653,9 @@ footer {
   }
   .phone h2 {
     font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+  }
+  .phone .btn {
+    min-height: 3.25rem;
   }
   .keys button {
     height: min(4.4rem, 9svh);
@@ -630,7 +677,7 @@ footer {
     grid-template: auto auto 1fr / minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 2.5rem 5rem;
   }
-  .photo {
+  .who .photo {
     grid-area: 1/2/4/3;
     justify-self: end;
     width: 100%;
@@ -638,9 +685,12 @@ footer {
   .quote {
     align-self: end;
   }
-  .places ul {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3rem;
+  .places {
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 2.5rem 5rem;
+  }
+  .places .photo {
+    grid-area: 1/1/3/2;
   }
 }
 

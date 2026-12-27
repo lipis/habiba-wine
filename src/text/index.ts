@@ -38,9 +38,14 @@ export interface Text {
   quote: string;
   source: string;
   now: string;
-  popup: string;
+  store: string;
   /** The name goes in place of the {link}. */
-  popupText: string;
+  storeText: string;
+  popup: string;
+  map: string;
+  /** What the photo of the store shows. */
+  storePhoto: string;
+  storeNote: string;
   importer: string;
   importerText: string;
   bar: string;

@@ -15,13 +15,13 @@ export default {
   stop: 'Hang up',
   call: 'Call for real',
   rave: 'Agricultural rave!',
-  raveNote: 'You are listening to his phone number.',
+  raveNote: 'This is his phone number. Play along.',
   melted: 'The ink washed off. It does that on the real label too.',
   colors: { red: 'red', rose: 'rosé', white: 'white' },
   list: 'On the line',
   listNote:
-    'Small batches, and many sell out. The hotline knows what is left. Each wine opens in the shop.',
-  shop: 'Open the shop',
+    'Many of them are sold out. The hotline knows what is left. Each wine opens in the online shop.',
+  shop: 'Open the online shop',
   real: 'The number is real.',
   realText:
     'Nikolaos put his own phone number on a bottle and called the wine Hotline. The ink washes off with water, so the letters disappear while the bottle sits in the ice bucket. People do call. A lot.',
@@ -40,8 +40,13 @@ export default {
   quote: 'Now I feel I’m in an agricultural rave!',
   source: 'Nikolaos to House of Shila',
   now: 'Where to find it',
-  popup: 'Thessaloniki, until 15 January',
-  popupText: 'Habiba pops up at {link}, in Ladadika.',
+  store: 'The store, Thessaloniki',
+  storeText: 'Right next to {link} (Doxis 7), in Ladadika.',
+  popup: 'Pop-up until 15 January 2027.',
+  map: 'Open the map',
+  storePhoto:
+    'A long wooden table set for dinner, a candle burning in a wine bottle, a tray full of bottles, and turntables at the back.',
+  storeNote: 'The table is set.',
   importer: 'Distribution',
   importerText:
     '{link}, the natural wines of Philipp Freitag from Rheinhessen, Germany.',

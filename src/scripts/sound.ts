@@ -1,109 +1,171 @@
 let context: AudioContext | undefined;
 let out: GainNode;
+let echo: DelayNode;
+let ice: BiquadFilterNode;
+let noise: AudioBuffer;
+
+export const beat = 60 / 128;
+const bar = beat * 4;
 
 const audio = () => {
   if (!context) {
     context = new AudioContext();
-    out = context.createGain();
-    out.gain.value = 0.5;
-    out
-      .connect(context.createDynamicsCompressor())
-      .connect(context.destination);
+    out = new GainNode(context, { gain: 0.6 });
+    ice = new BiquadFilterNode(context, { frequency: 20000, Q: 1 });
+    echo = new DelayNode(context, { delayTime: beat * 0.75 });
+    const again = new GainNode(context, { gain: 0.3 });
+    const glue = new DynamicsCompressorNode(context, {
+      threshold: -14,
+      ratio: 5,
+      attack: 0.004,
+      release: 0.12,
+    });
+    echo.connect(again).connect(echo);
+    again.connect(out);
+    out.connect(ice).connect(glue).connect(context.destination);
+    noise = new AudioBuffer({ length: 12000, sampleRate: context.sampleRate });
+    noise
+      .getChannelData(0)
+      .forEach((_, i, data) => (data[i] = Math.random() * 2 - 1));
   }
-  if (context.state === 'suspended') context.resume();
+  if (context.state !== 'running') context.resume();
   return context;
 };
 
-/** The two notes a real phone plays for each key. */
-const tones = (key: string) => {
-  const i = '123456789*0#'.indexOf(key);
-  return [[697, 770, 852, 941][Math.floor(i / 3)], [1209, 1336, 1477][i % 3]];
-};
-
-const envelope = (at: number, volume: number, length: number) => {
-  const gain = audio().createGain();
+/** A sound that comes up at once and is gone after its length. */
+const fade = (at: number, volume: number, length: number, hold = 0) => {
+  const gain = new GainNode(audio(), { gain: 0 });
   gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(volume, at + 0.004);
-  gain.gain.setValueAtTime(volume, at + length * 0.6);
-  gain.gain.linearRampToValueAtTime(0, at + length);
+  gain.gain.linearRampToValueAtTime(volume, at + 0.003);
+  gain.gain.setValueAtTime(volume, at + 0.003 + hold);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + length);
   gain.connect(out);
   return gain;
 };
 
-export const beep = (key: string, at = audio().currentTime, length = 0.16) => {
-  const gain = envelope(at, 0.16, length);
-  for (const frequency of tones(key)) {
-    const tone = audio().createOscillator();
-    tone.frequency.value = frequency;
-    tone.connect(gain);
-    tone.start(at);
-    tone.stop(at + length);
+const tone = (
+  to: AudioNode,
+  at: number,
+  length: number,
+  frequency: number,
+  type: OscillatorType = 'sine',
+) => {
+  const voice = new OscillatorNode(audio(), { type, frequency });
+  voice.connect(to);
+  voice.start(at);
+  voice.stop(at + length);
+  return voice;
+};
+
+const hiss = (at: number, volume: number, length: number, from: number) => {
+  const source = new AudioBufferSourceNode(audio(), { buffer: noise });
+  source
+    .connect(
+      new BiquadFilterNode(audio(), { type: 'highpass', frequency: from }),
+    )
+    .connect(fade(at, volume, length));
+  source.start(at, 0, length);
+};
+
+/** The two notes that a real phone plays for each key. */
+const notes = (key: string) => {
+  const i = '123456789*0#'.indexOf(key);
+  return [[697, 770, 852, 941][Math.floor(i / 3)], [1209, 1336, 1477][i % 3]];
+};
+
+/** A key of the phone. */
+export const beep = (key: string) => {
+  const at = audio().currentTime;
+  const gain = fade(at, 0.17, 0.2, 0.12);
+  for (const note of notes(key)) tone(gain, at, 0.2, note);
+};
+
+/** The same two notes, one octave lower and with an edge. */
+const stab = (key: string, at: number) => {
+  const filter = new BiquadFilterNode(audio(), { Q: 7 });
+  filter.frequency.setValueAtTime(3200, at);
+  filter.frequency.exponentialRampToValueAtTime(420, at + 0.13);
+  const gain = fade(at, 0.13, 0.15);
+  gain.connect(echo);
+  filter.connect(gain);
+  const clean = fade(at, 0.1, 0.11, 0.05);
+  for (const note of notes(key)) {
+    tone(filter, at, 0.15, note / 2, 'sawtooth');
+    tone(clean, at, 0.11, note);
   }
 };
 
 const kick = (at: number) => {
-  const drum = audio().createOscillator();
-  drum.frequency.setValueAtTime(160, at);
-  drum.frequency.exponentialRampToValueAtTime(44, at + 0.11);
-  drum.connect(envelope(at, 0.9, 0.24));
-  drum.start(at);
-  drum.stop(at + 0.24);
+  const drum = tone(fade(at, 1, 0.3, 0.05), at, 0.3, 240);
+  drum.frequency.setValueAtTime(240, at);
+  drum.frequency.exponentialRampToValueAtTime(48, at + 0.09);
+  hiss(at, 0.16, 0.012, 2000);
 };
 
-const bass = (at: number, key: string) => {
-  const filter = audio().createBiquadFilter();
-  filter.frequency.setValueAtTime(900, at);
-  filter.frequency.exponentialRampToValueAtTime(120, at + 0.1);
-  filter.Q.value = 9;
-  filter.connect(envelope(at, 0.3, 0.11));
-  const tone = audio().createOscillator();
-  tone.type = 'sawtooth';
-  tone.frequency.value = tones(key)[0] / 16;
-  tone.connect(filter);
-  tone.start(at);
-  tone.stop(at + 0.11);
+const bass = (at: number, note: number) => {
+  const filter = new BiquadFilterNode(audio(), { Q: 5 });
+  filter.frequency.setValueAtTime(1100, at);
+  filter.frequency.exponentialRampToValueAtTime(160, at + 0.1);
+  filter.connect(fade(at, 0.34, 0.115));
+  tone(filter, at, 0.115, note, 'sawtooth');
 };
 
-let noise: AudioBuffer | undefined;
-const hat = (at: number) => {
-  if (!noise) {
-    noise = audio().createBuffer(1, 2400, audio().sampleRate);
-    noise.getChannelData(0).forEach((_, i, data) => {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
-    });
-  }
-  const source = audio().createBufferSource();
-  source.buffer = noise;
-  const filter = audio().createBiquadFilter();
-  filter.type = 'highpass';
-  filter.frequency.value = 7000;
-  source.connect(filter).connect(envelope(at, 0.25, 0.05));
-  source.start(at);
+const clap = (at: number, volume = 0.34) => {
+  hiss(at, volume * 0.7, 0.02, 1100);
+  hiss(at + 0.014, volume, 0.16, 1100);
 };
 
-export const beat = 60 / 128;
 /** Where the eleven digits fall in a bar of sixteen steps. */
 const steps = [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15];
 
-/** Plays the number as a track, until the returned function is called. */
-export const rave = (number: string) => {
-  const sixteenth = beat / 4;
+/**
+ * Plays the number as a track, until the returned function is called. Tells
+ * when each step is heard, and which digit it plays.
+ */
+export const rave = (
+  number: string,
+  heard: (step: number, digit?: string) => void,
+) => {
   let step = 0;
-  let next = audio().currentTime + 0.05;
+  let next = audio().currentTime + 0.06;
+  let on = true;
   const plan = () => {
-    // A hidden tab wakes up rarely, so it skips what it missed.
-    next = Math.max(next, audio().currentTime);
-    while (next < audio().currentTime + 0.2) {
-      const digit = number[steps.indexOf(step % 16)];
-      if (step % 4 === 0) kick(next);
-      if (step % 4 === 2 && step >= 32) hat(next);
-      if (digit) beep(digit, next, 0.08);
-      if (step >= 16 && step % 4) bass(next, digit ?? '1');
-      next += sixteenth;
+    const now = audio().currentTime;
+    // A tab that was asleep skips what it missed.
+    if (next < now) next = now + 0.02;
+    while (next < now + 0.2) {
+      const at = next;
+      const n = step;
+      const digit = number[steps.indexOf(n % 16)];
+      const bars = Math.floor(n / 16);
+      const rest = bars % 16 === 15;
+      if (n % 4 === 0 && !rest) kick(at);
+      if (digit) stab(digit, at);
+      if (n % 4 && bars > 1 && !rest)
+        bass(at, [697, 697, 770, 697][bars % 4] / 8);
+      if (n % 4 === 2 && bars > 3) hiss(at, 0.2, 0.09, 7500);
+      if (n % 8 === 4 && bars > 7 && !rest) clap(at);
+      if (rest && (n % 2 === 0 || n % 16 > 8)) clap(at, 0.1 + (n % 16) / 60);
+      setTimeout(() => on && heard(n, digit), (at - now) * 1000);
+      next += beat / 4;
       step++;
     }
   };
   plan();
   const timer = setInterval(plan, 50);
-  return () => clearInterval(timer);
+  return () => {
+    on = false;
+    clearInterval(timer);
+  };
+};
+
+/** Puts the music in the ice bucket for a bar. */
+export const chill = () => {
+  const now = audio().currentTime;
+  const { frequency } = ice;
+  frequency.cancelScheduledValues(now);
+  frequency.setValueAtTime(8000, now);
+  frequency.exponentialRampToValueAtTime(260, now + beat);
+  frequency.setValueAtTime(260, now + bar - beat);
+  frequency.exponentialRampToValueAtTime(20000, now + bar);
 };

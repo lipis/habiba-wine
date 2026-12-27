@@ -4,8 +4,10 @@ import '@fontsource-variable/commissioner';
 import '@fontsource/oi';
 import '../styles/global.css';
 import photo from '../assets/photo.webp';
+import store from '../assets/store.webp';
+import Photo from '../components/Photo.astro';
 import * as site from '../data/site';
-import { figure, moves } from '../lib/dancers';
+import { draw, moves } from '../lib/dancers';
 import { languages } from '../text';
 
 export const getStaticPaths = () =>
@@ -26,6 +28,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const share = new URL(`${base}${locale}.png`, Astro.site).href;
 const [madeBefore, madeAfter] = text.made.split('{lipis}');
 const [withBefore, withAfter] = text.with.split('{link}');
+const [nextBefore, nextAfter] = text.storeText.split('{link}');
 const instagram = (user: string) => `https://www.instagram.com/${user}/`;
 const tel = `tel:+${site.phone}`;
 const keys = [...'123456789*0#'];
@@ -35,29 +38,8 @@ const small: Record<string, string> = {
   '#': text.keys.rave,
   '0': '+',
 };
-const dancers = (['her', 'him'] as const).map((who) => ({
-  who,
-  ...figure(moves[0][who], who, who === 'her' ? 185 : 385),
-}));
-const card = [
-  'BEGIN:VCARD',
-  'VERSION:3.0',
-  `N:;${site.name};;;`,
-  `FN:${site.name}`,
-  `ORG:${site.name}`,
-  `TEL;TYPE=CELL:+${site.phone}`,
-  `URL:${instagram(site.instagram)}`,
-  'END:VCARD',
-  '',
-].join('\r\n');
+const picture = draw(moves[0]);
 const places = [
-  {
-    title: text.popup,
-    text: text.popupText,
-    link: '+Τροφή',
-    href: instagram(site.popup.instagram),
-    until: site.popup.until,
-  },
   {
     title: text.importer,
     text: text.importerText,
@@ -105,7 +87,7 @@ const places = [
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div class="hero" id="hero">
+    <div class="hero" id="hero" data-wine="rose">
       <header>
         <h1>{site.name}</h1>
         <nav aria-label={text.languages}>
@@ -138,14 +120,15 @@ const places = [
             </span>
           ))}
         </a>
-        <svg class="dancers" viewBox="0 0 560 580" aria-hidden="true">
-          {dancers.map(({ who, shape, cut, lines }) => (
+        <svg class="dancers" viewBox="28 70 532 504" aria-hidden="true">
+          {(['her', 'him'] as const).map((who) => (
             <g class={who} id={who}>
-              <path class="lines" d={lines} />
-              <path class="shape" d={shape} />
-              <path class="cut" d={cut} />
+              {(['lines', 'shape', 'cut', 'holes'] as const).map((part) => (
+                <path class={part} d={picture[who][part]} />
+              ))}
             </g>
           ))}
+          <path id="wine" d={picture.wine}></path>
         </svg>
       </div>
       <div class="phone">
@@ -212,11 +195,7 @@ const places = [
             >
               {text.ice}
             </button>
-            <a
-              class="btn alt"
-              download="habiba-wine.vcf"
-              href={`data:text/vcard;charset=utf-8,${encodeURIComponent(card)}`}
-            >
+            <a class="btn alt" href={`${base}habiba-wine.vcf`} download>
               {text.save}
             </a>
           </div>
@@ -243,34 +222,11 @@ const places = [
       </section>
       <section class="who" id="about">
         <h2>{text.who}</h2>
-        <figure class="photo" id="photo">
-          <div>
-            <img
-              src={photo.src}
-              width={photo.width}
-              height={photo.height}
-              alt={text.photo}
-              loading="lazy"
-              decoding="async"
-            />
-            <canvas aria-hidden="true"></canvas>
-          </div>
-          <figcaption>
-            <span>
-              {withBefore}
-              <a href={instagram(site.friend)}>@{site.friend}</a>
-              {withAfter}
-            </span>
-            <button
-              type="button"
-              hidden
-              data-wash={text.wash}
-              data-print={text.dry}
-            >
-              {text.wash}
-            </button>
-          </figcaption>
-        </figure>
+        <Photo image={photo} alt={text.photo} wash={text.wash} print={text.dry}>
+          {withBefore}
+          <a href={instagram(site.friend)}>@{site.friend}</a>
+          {withAfter}
+        </Photo>
         <div class="story">
           {text.whoText.map((paragraph) => (
             <p>{paragraph}</p>
@@ -288,13 +244,33 @@ const places = [
           </figcaption>
         </figure>
       </section>
-      <section class="places">
+      <section class="places" id="find">
         <h2>{text.now}</h2>
+        <Photo
+          image={store}
+          alt={text.storePhoto}
+          wash={text.wash}
+          print={text.dry}
+        >
+          {text.storeNote}
+        </Photo>
         <ul>
-          {places.map(({ title, text, link, href, until }) => {
+          <li>
+            <h3>{text.store}</h3>
+            <p>
+              {nextBefore}
+              <a href={instagram(site.store.neighbour)}>+Τροφή</a>
+              {nextAfter}
+            </p>
+            <p data-until={site.store.until}>{text.popup}</p>
+            <a class="btn" href={site.store.map}>
+              {text.map}
+            </a>
+          </li>
+          {places.map(({ title, text, link, href }) => {
             const [before, after] = text.split('{link}');
             return (
-              <li data-until={until}>
+              <li>
                 <h3>{title}</h3>
                 <p>
                   {before}
@@ -336,11 +312,12 @@ const places = [
       is:inline
       set:html={JSON.stringify({
         phone: site.phone,
-        wines: site.wines.map((wine) => [
-          wine.key,
-          wine.name,
-          `${wine.year}, ${text.colors[wine.color]}. ${wine.grapes}`,
-        ]),
+        wines: Object.fromEntries(
+          site.wines.map(({ key, name, year, color, grapes }) => [
+            key,
+            { name, about: `${year}, ${text.colors[color]}. ${grapes}`, color },
+          ]),
+        ),
         dial: text.dial,
         stop: text.stop,
         hello: text.hello,

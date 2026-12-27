@@ -1,34 +1,25 @@
-// The photo comes up printed in the two inks of the brand. Then the ink runs
+// The photos come up printed in the two inks of the brand. Then the ink runs
 // off, like on the label of Hotline, and the real photo stays.
-const figure = document.querySelector<HTMLElement>('#photo')!;
-const image = figure.querySelector('img')!;
-const canvas = figure.querySelector('canvas')!;
-const button = figure.querySelector('button')!;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const width = 720;
-const height = Math.round((width * image.height) / image.width);
-const context = canvas.getContext('2d')!;
-const print = document.createElement('canvas');
-
-let printed = false;
-let frame = 0;
 
 const smooth = (value: number, low: number, high: number) => {
   const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
   return t * t * (3 - 2 * t);
 };
 
-const pixels = (blur = 1) => {
-  const small = document.createElement('canvas');
-  small.width = Math.ceil(width / blur);
-  small.height = Math.ceil(height / blur);
-  const draft = small.getContext('2d')!;
-  draft.drawImage(image, 0, 0, small.width, small.height);
-  if (blur === 1) return draft.getImageData(0, 0, width, height).data;
-  const big = document.createElement('canvas');
-  big.width = width;
-  big.height = height;
-  const page = big.getContext('2d', { willReadFrequently: true })!;
+const paper = (height: number, scale = 1) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width / scale);
+  canvas.height = Math.ceil(height / scale);
+  return canvas;
+};
+
+/** The photo as pixels, or a blurred copy of it. */
+const pixels = (image: HTMLImageElement, height: number, blur = 1) => {
+  const small = paper(height, blur);
+  small.getContext('2d')!.drawImage(image, 0, 0, small.width, small.height);
+  const page = paper(height).getContext('2d', { willReadFrequently: true })!;
   page.drawImage(small, 0, 0, width, height);
   return page.getImageData(0, 0, width, height).data;
 };
@@ -44,11 +35,9 @@ const inks = [
 ];
 
 /** Makes the print: grains of pink for the skin, blue for the shadows. */
-const etch = () => {
-  canvas.width = print.width = width;
-  canvas.height = print.height = height;
-  const photo = pixels();
-  const around = pixels(60);
+const etch = (image: HTMLImageElement, height: number) => {
+  const photo = pixels(image, height);
+  const around = pixels(image, height, 60);
   const page = new ImageData(width, height);
   const pink = new Float32Array(width * height);
   const blue = new Float32Array(width * height);
@@ -67,106 +56,122 @@ const etch = () => {
     page.data.set(inks[ink], i * 4);
     page.data[i * 4 + 3] = 255;
   }
+  const print = paper(height);
   print.getContext('2d')!.putImageData(page, 0, 0);
+  return print;
 };
 
-const show = (on: boolean) => {
-  printed = on;
-  button.textContent = on ? button.dataset.wash! : button.dataset.print!;
-};
+const develop = (figure: HTMLElement) => {
+  const image = figure.querySelector('img')!;
+  const canvas = figure.querySelector('canvas')!;
+  const button = figure.querySelector('button')!;
+  const height = Math.round((width * image.naturalHeight) / image.naturalWidth);
+  const print = etch(image, height);
+  let printed = false;
+  let frame = 0;
 
-const animate = (draw: (seconds: number) => boolean) => {
-  cancelAnimationFrame(frame);
-  const start = performance.now();
-  const next = (now: number) => {
-    if (draw(Math.max(0, now - start) / 1000))
-      frame = requestAnimationFrame(next);
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d')!;
+
+  const show = (on: boolean) => {
+    printed = on;
+    button.textContent = on ? button.dataset.wash! : button.dataset.print!;
   };
-  frame = requestAnimationFrame(next);
-};
 
-const roll = () => {
-  show(true);
-  if (still.matches) return context.drawImage(print, 0, 0);
-  animate((seconds) => {
-    const t = Math.min(1, seconds / 0.9);
-    const edge = height * t * t * (3 - 2 * t);
-    context.clearRect(0, 0, width, height);
-    if (edge >= 1)
-      context.drawImage(print, 0, 0, width, edge, 0, 0, width, edge);
-    if (t < 1) {
-      context.fillStyle = '#1433c4';
-      context.fillRect(0, edge, width, 14);
-    }
-    return t < 1;
-  });
-};
-
-const wash = () => {
-  show(false);
-  if (still.matches) return context.clearRect(0, 0, width, height);
-  const column = 4;
-  const waves = [0.011, 0.031, 0.083].map((n) => [n, Math.random() * 9]);
-  const drops = Array.from({ length: width / column }, (_, i) => {
-    const wave = waves.reduce(
-      (sum, [n, from]) => sum + Math.sin(i * column * n + from),
-      0,
-    );
-    return {
-      wait: 0.45 + wave * 0.13 + Math.random() * 0.12,
-      time: 1.9 + Math.sin(i * 0.9 + waves[0][1]) * 0.25,
+  const animate = (draw: (seconds: number) => boolean) => {
+    cancelAnimationFrame(frame);
+    const start = performance.now();
+    const next = (now: number) => {
+      if (draw(Math.max(0, now - start) / 1000))
+        frame = requestAnimationFrame(next);
     };
-  });
-  animate((seconds) => {
-    let left = false;
-    context.clearRect(0, 0, width, height);
-    drops.forEach(({ wait, time }, i) => {
-      const t = Math.max(0, (seconds - wait) / time);
-      if (t >= 1) return;
-      left = true;
-      const run = height * t ** 2.4;
-      const x = i * column;
-      context.drawImage(
-        print,
-        x,
-        0,
-        column,
-        height,
-        x,
-        run,
-        column,
-        height + run * 0.8,
-      );
+    frame = requestAnimationFrame(next);
+  };
+
+  const roll = () => {
+    show(true);
+    if (still.matches) return context.drawImage(print, 0, 0);
+    animate((seconds) => {
+      const t = Math.min(1, seconds / 0.9);
+      const edge = height * t * t * (3 - 2 * t);
+      context.clearRect(0, 0, width, height);
+      if (edge >= 1)
+        context.drawImage(print, 0, 0, width, edge, 0, 0, width, edge);
+      if (t < 1) {
+        context.fillStyle = '#1433c4';
+        context.fillRect(0, edge, width, 14);
+      }
+      return t < 1;
     });
-    return left;
-  });
+  };
+
+  const wash = () => {
+    show(false);
+    if (still.matches) return context.clearRect(0, 0, width, height);
+    const column = 4;
+    const waves = [0.011, 0.031, 0.083].map((n) => [n, Math.random() * 9]);
+    const drops = Array.from({ length: width / column }, (_, i) => {
+      const wave = waves.reduce(
+        (sum, [n, from]) => sum + Math.sin(i * column * n + from),
+        0,
+      );
+      return {
+        wait: 0.45 + wave * 0.13 + Math.random() * 0.12,
+        time: 1.9 + Math.sin(i * 0.9 + waves[0][1]) * 0.25,
+      };
+    });
+    animate((seconds) => {
+      let left = false;
+      context.clearRect(0, 0, width, height);
+      drops.forEach(({ wait, time }, i) => {
+        const t = Math.max(0, (seconds - wait) / time);
+        if (t >= 1) return;
+        left = true;
+        const run = height * t ** 2.4;
+        const x = i * column;
+        context.drawImage(
+          print,
+          x,
+          0,
+          column,
+          height,
+          x,
+          run,
+          column,
+          height + run * 0.8,
+        );
+      });
+      return left;
+    });
+  };
+
+  const toggle = () => (printed ? wash() : roll());
+  button.hidden = false;
+  button.addEventListener('click', toggle);
+  canvas.addEventListener('click', toggle);
+  if (still.matches) return show(false);
+
+  context.drawImage(print, 0, 0);
+  show(true);
+  let timer: ReturnType<typeof setTimeout>;
+  const watcher = new IntersectionObserver(
+    ([{ isIntersecting }]) => {
+      clearTimeout(timer);
+      if (!isIntersecting) return;
+      timer = setTimeout(() => {
+        watcher.disconnect();
+        if (printed) wash();
+      }, 1300);
+    },
+    { threshold: 0.55 },
+  );
+  watcher.observe(figure);
 };
 
-const toggle = () => (printed ? wash() : roll());
-
-image
-  .decode()
-  .then(() => {
-    etch();
-    button.hidden = false;
-    button.addEventListener('click', toggle);
-    canvas.addEventListener('click', toggle);
-    if (still.matches) return show(false);
-    context.drawImage(print, 0, 0);
-    show(true);
-    let timer: ReturnType<typeof setTimeout>;
-    const watcher = new IntersectionObserver(
-      ([{ isIntersecting }]) => {
-        clearTimeout(timer);
-        if (!isIntersecting) return;
-        timer = setTimeout(() => {
-          watcher.disconnect();
-          if (printed) wash();
-        }, 1300);
-      },
-      { threshold: 0.55 },
-    );
-    watcher.observe(figure);
-  })
-  // Without the print, the photo itself is still there.
-  .catch(() => {});
+// Without the print, the photo itself is still there.
+for (const figure of document.querySelectorAll<HTMLElement>('.photo')) {
+  const image = figure.querySelector('img')!;
+  if (image.complete && image.naturalWidth) develop(figure);
+  else image.addEventListener('load', () => develop(figure), { once: true });
+}

@@ -10,8 +10,13 @@ export const instagram = 'habiba.wine';
 export const friend = 'lipis';
 export const shop = 'https://090b15-4.myshopify.com';
 
-/** The pop-up. It leaves the page by itself after its last day. */
-export const popup = { until: '2027-01-15', instagram: 'sin_trofi' };
+/** His store, right next to +Τροφή. The map opens at the neighbour's door. */
+export const store = {
+  neighbour: 'sin_trofi',
+  map: 'https://maps.app.goo.gl/13XJ2fQhdZsJ85YN8',
+  /** The date of the pop-up leaves the page by itself after its last day. */
+  until: '2027-01-15',
+};
 
 /** Their own domain. Until there is one, search engines stay out. */
 export const domain: string = '';

@@ -1,20 +1,22 @@
-import { figure, moves } from '../lib/dancers';
-import { beat, beep, rave } from './sound';
+import type { Color } from '../data/site';
+import { draw, moves } from '../lib/dancers';
+import { beep, chill, rave } from './sound';
 
 const $ = <T extends Element = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 const text = JSON.parse($('#text').textContent!) as {
   phone: string;
-  wines: [string, string, string][];
+  wines: Record<string, { name: string; about: string; color: Color }>;
 } & Record<'dial' | 'stop' | 'hello' | 'rave' | 'raveNote' | 'melted', string>;
 const hero = $('#hero');
-const digits = [...$('#number').querySelectorAll('b')];
+const number = $('#number');
+const digits = [...number.querySelectorAll('b')];
 const dial = $<HTMLButtonElement>('#dial');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+const drawings = moves.map(draw);
 
 let typed = '';
 let move = 0;
-let dance: ReturnType<typeof setInterval> | undefined;
 let robot: ReturnType<typeof setTimeout> | undefined;
 let silence: (() => void) | undefined;
 
@@ -23,13 +25,26 @@ const say = (title: string, note: string) => {
   $('#screen span').textContent = note;
 };
 
-const pose = (n: number) => {
-  move = n % moves.length;
-  for (const who of ['her', 'him'] as const) {
-    const parts = figure(moves[move][who], who, who === 'her' ? 185 : 385);
-    for (const [name, d] of Object.entries(parts))
-      $(`#${who} .${name}`).setAttribute('d', d);
-  }
+const dance = (to: number) => {
+  move = to % moves.length;
+  const drawing = drawings[move];
+  for (const who of ['her', 'him'] as const)
+    for (const part of ['lines', 'shape', 'cut', 'holes'] as const)
+      $(`#${who} .${part}`).setAttribute('d', drawing[who][part]);
+  $('#wine').setAttribute('d', drawing.wine);
+};
+
+const flash = (key: string) => {
+  const button = $(`[data-key="${key}"]`);
+  button.classList.add('down');
+  setTimeout(() => button.classList.remove('down'), 140);
+};
+
+/** The wine on a key goes in the glass and on the screen. */
+const pour = (key: string) => {
+  const { name, about, color } = text.wines[key];
+  hero.dataset.wine = color;
+  say(name, about);
 };
 
 /** How many digits of the number the last keys got right. */
@@ -42,58 +57,61 @@ const right = () => {
 const ink = (n: number) =>
   digits.forEach((digit, i) => digit.classList.toggle('on', i < n));
 
+const wash = () => {
+  number.classList.remove('wet');
+  void number.offsetWidth;
+  ink(digits.length);
+  number.classList.add('wet');
+};
+
 const hangUp = () => {
   clearTimeout(robot);
-  clearInterval(dance);
   silence?.();
-  robot = dance = silence = undefined;
+  robot = silence = undefined;
   typed = '';
   ink(0);
   hero.classList.remove('rave');
   dial.textContent = text.dial;
 };
 
+const goodbye = () => {
+  hangUp();
+  dance(0);
+  say('', text.hello);
+};
+
 const party = () => {
   hangUp();
+  number.classList.remove('wet');
   ink(digits.length);
   hero.classList.add('rave');
   dial.textContent = text.stop;
   say(text.rave, text.raveNote);
-  silence = rave(text.phone);
-  if (!still.matches) dance = setInterval(() => pose(move + 1), beat * 1000);
-};
-
-const wash = (paper: Element) => {
-  paper.classList.remove('wet');
-  void (paper as HTMLElement).offsetWidth;
-  paper.classList.add('wet');
+  silence = rave(text.phone, (step, digit) => {
+    if (still.matches) return;
+    if (step % 4 === 0) dance(move + 1);
+    if (digit) flash(digit);
+  });
 };
 
 const press = (key: string) => {
-  const button = $(`[data-key="${key}"]`);
-  button.classList.add('down');
-  setTimeout(() => button.classList.remove('down'), 160);
-  if (key === '#') {
-    if (!silence) return party();
-    hangUp();
-    return say('', text.hello);
-  }
-  if (silence) hangUp();
+  if (key === '#') return silence ? goodbye() : party();
   beep(key);
+  if (!silence || still.matches) flash(key);
   if (key === '*') {
-    hangUp();
-    ink(digits.length);
-    wash($('#number'));
+    if (silence) chill();
+    else hangUp();
     say('', text.melted);
-    return;
+    return wash();
   }
-  $('#number').classList.remove('wet');
+  pour(key);
+  // At the party, the keys play along.
+  if (silence) return;
+  number.classList.remove('wet');
   typed = (typed + key).slice(-text.phone.length);
   const n = right();
   ink(n);
-  if (!still.matches) pose(move + 1);
-  const wine = text.wines.find(([on]) => on === key)!;
-  say(wine[1], wine[2]);
+  if (!still.matches) dance(move ? 0 : 1);
   if (n === text.phone.length) robot = setTimeout(party, 500);
 };
 
@@ -104,7 +122,7 @@ const auto = (i = 0) => {
 
 for (const button of document.querySelectorAll<HTMLElement>('[data-key]'))
   button.addEventListener('click', () => {
-    // Someone who takes over from the robot starts again.
+    // Whoever takes over from the robot starts again.
     if (dial.textContent === text.stop && !silence) hangUp();
     press(button.dataset.key!);
   });
@@ -116,20 +134,22 @@ addEventListener('keydown', ({ key, metaKey, ctrlKey, altKey, repeat }) => {
 });
 
 dial.addEventListener('click', () => {
-  if (dial.textContent === text.stop) {
-    hangUp();
-    say('', text.hello);
-    return;
-  }
+  if (dial.textContent === text.stop) return goodbye();
   hangUp();
   dial.textContent = text.stop;
+  // On a small phone, the dancers are above the button.
+  hero.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
   auto();
 });
 
-$('#number').addEventListener('animationend', ({ target }) => {
+number.addEventListener('animationend', ({ target }) => {
   if (target !== digits.at(-1)) return;
-  $('#number').classList.remove('wet');
-  ink(0);
+  number.classList.remove('wet');
+  if (!silence) ink(0);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && dial.textContent === text.stop) goodbye();
 });
 
 const ice = $('#ice');
@@ -138,12 +158,5 @@ ice.addEventListener('click', () => {
   ice.textContent = wet ? ice.dataset.dry! : ice.dataset.ice!;
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden || dial.textContent !== text.stop) return;
-  hangUp();
-  say('', text.hello);
-});
-
-for (const place of document.querySelectorAll<HTMLElement>('[data-until]'))
-  place.hidden =
-    Date.now() > Date.parse(`${place.dataset.until}T23:59:59+02:00`);
+for (const news of document.querySelectorAll<HTMLElement>('[data-until]'))
+  news.hidden = Date.now() > Date.parse(`${news.dataset.until}T23:59:59+02:00`);
